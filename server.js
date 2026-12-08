@@ -61,6 +61,13 @@ const server = http.createServer(async (req, res) => {
       saveRoom(room);
       return json(res, { status: 'ok', playerId });
     }
+    if (action === 'leave') {
+      const playerId = params.get('playerId') || '';
+      if (!room.players[playerId]) return json(res, { status: 'error', message: 'Player not found' });
+      delete room.players[playerId];
+      saveRoom(room);
+      return json(res, { status: 'ok' });
+    }
     if (action === 'submit') {
       const playerId = params.get('playerId') || '';
       const guess = (params.get('guess') || '').trim();

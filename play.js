@@ -1,5 +1,7 @@
 ﻿let pin = '', playerId = '';
 const avatars = ['🦊', '🐼', '🦁', '🐸', '🐯', '🐨', '🦄', '🐙', '🦖', '🐧', '🦉', '🤖'];
+const PLAYER_SESSION_KEY = 'classroomFeudPlayerSession';
+let syncTimer = null, playerName = '';
 let selectedAvatar = avatars[0];
 
 // Build selectable character grid
@@ -34,15 +36,47 @@ async function joinRoom() {
       return;
     }
     playerId = data.playerId;
-    document.getElementById('playerLabel').textContent = `${selectedAvatar} ${name.toUpperCase()}`;
-    document.getElementById('joinCard').style.display = 'none';
-    document.getElementById('playCard').style.display = 'block';
-    syncPlayer();
-    setInterval(syncPlayer, 1500);
+    playerName = name;
+    localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify({ pin, playerId, name, avatar: selectedAvatar }));
+    showPlayerCard();
   } catch (error) {
     console.error('Room join failed:', error);
     alert('Could not contact the game server. Check the internet connection and try again.');
   }
+}
+
+function showPlayerCard() {
+  document.getElementById('playerLabel').textContent = `${selectedAvatar} ${playerName.toUpperCase()}`;
+  document.getElementById('joinCard').style.display = 'none';
+  document.getElementById('playCard').style.display = 'block';
+  syncPlayer();
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(syncPlayer, 1500);
+}
+
+function clearPlayerSession(showSignIn = true) {
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = null;
+  localStorage.removeItem(PLAYER_SESSION_KEY);
+  pin = '';
+  playerId = '';
+  if (showSignIn) {
+    document.getElementById('playCard').style.display = 'none';
+    document.getElementById('joinCard').style.display = 'block';
+  }
+}
+
+async function leaveRoom() {
+  const fd = new URLSearchParams({ pin, playerId });
+  try {
+    await fetch(apiUrl('action=leave'), { method: 'POST', body: fd });
+  } catch (error) {
+    console.error('Could not notify the server that the player left:', error);
+  }
+  clearPlayerSession();
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('pinInput').value = '';
+  document.getElementById('nameInput').value = '';
 }
 
 async function submitGuess() {
@@ -83,9 +117,16 @@ async function submitGuess() {
 async function syncPlayer() {
   const res = await fetch(apiUrl(`action=state&pin=${pin}`));
   const data = await res.json();
-  if (data.status !== 'ok') return;
+  if (data.status !== 'ok') {
+    if (data.message === 'Room not found') clearPlayerSession();
+    return;
+  }
 
   const room = data.room;
+  if (!room.players[playerId]) {
+    clearPlayerSession();
+    return;
+  }
   const q = room.questions[room.currentQuestion];
 
   document.getElementById('promptText').textContent = q.question;
@@ -105,8 +146,18 @@ async function syncPlayer() {
 }
 
 const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get('pin')) {
-  document.getElementById('pinInput').value = urlParams.get('pin');
+const urlPin = urlParams.get('pin') || '';
+let savedSession = null;
+try { savedSession = JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY) || 'null'); }
+catch { localStorage.removeItem(PLAYER_SESSION_KEY); }
+
+if (urlPin) document.getElementById('pinInput').value = urlPin;
+if (savedSession && savedSession.pin && savedSession.playerId && (!urlPin || urlPin === savedSession.pin)) {
+  pin = savedSession.pin;
+  playerId = savedSession.playerId;
+  playerName = savedSession.name || 'Player';
+  selectedAvatar = savedSession.avatar || avatars[0];
+  showPlayerCard();
 }
 
 

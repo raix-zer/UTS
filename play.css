@@ -57,6 +57,18 @@
     box-shadow: 0 4px 0 #b45309;
   }
   button.primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45309; }
+  button.leave-btn {
+    width: 100%;
+    padding: 10px 14px;
+    margin-top: 16px;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    background: #7f1d1d;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
   /* Kahoot-style Avatar Picker Grid */
   .avatar-grid {
