@@ -45,13 +45,16 @@ async function launchGame() {
     return;
   }
 
-  const res = await fetch('api?action=create', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ questions })
-  });
-  const data = await res.json();
-  if (data.status === 'ok') {
+  try {
+    const res = await fetch('api?action=create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questions })
+    });
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const data = await res.json();
+    if (data.status !== 'ok') throw new Error(data.message || 'Room could not be created');
+
     pin = data.pin;
     document.getElementById('setup').style.display = 'none';
     document.getElementById('controls').style.display = 'block';
@@ -59,8 +62,9 @@ async function launchGame() {
     document.getElementById('screenLink').href = `screen.html?pin=${pin}`;
     pollHost();
     setInterval(pollHost, 1500);
-  } else {
-    alert('Error creating room');
+  } catch (error) {
+    console.error('Room launch failed:', error);
+    alert('Could not launch the room. Start the app with "node server.js" and open http://localhost:8000, then try again.');
   }
 }
 

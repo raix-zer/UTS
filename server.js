@@ -36,7 +36,7 @@ const server = http.createServer(async (req, res) => {
       for await (const chunk of req) raw += chunk;
       let input;
       try { input = JSON.parse(raw); } catch { return json(res, { status: 'error' }); }
-      pin = String(Math.floor(100000 + Math.random() * 900000));
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
       const questions = (input.questions || []).map(q => ({ question: String(q.question || ''), answers: (q.answers || []).map(a => ({ text: String(a.text || ''), points: Number(a.points) || 10, revealed: false })) }));
       const room = { pin, currentQuestion: 0, strikes: 0, questions, players: {}, submissions: [] };
       saveRoom(room);
