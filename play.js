@@ -68,10 +68,10 @@ async function submitGuess() {
     fb.textContent = `✅ SURVEY SAYS YES! +${data.points} PTS!`;
   } else if (data.alreadyRevealed) {
     fb.className = 'fb-taken';
-    fb.textContent = `⚠️ "${guess}" is already on the board!`;
+    fb.textContent = `⚠️ "${guess}" is already on the board. Strike added!`;
   } else {
     fb.className = 'fb-wrong';
-    fb.textContent = `❌ "${guess}" is NOT on the board!`;
+    fb.textContent = `❌ "${guess}" is NOT on the board. Strike added!`;
   }
   syncPlayer();
 }

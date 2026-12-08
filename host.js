@@ -97,7 +97,6 @@ async function pollHost() {
     const reviewActions = s.points === 0
       ? '<div class="submission-actions">' +
         '<button type="button" class="btn-gold" onclick="hostCmd(\'award_manual\', {playerId:\'' + s.playerId + '\', points: 20})">Award +20</button>' +
-        '<button type="button" class="btn-danger" onclick="hostCmd(\'strike\')">Add Strike</button>' +
         '</div>'
       : '';
     return '<div class="submission">' +

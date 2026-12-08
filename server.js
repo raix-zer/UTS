@@ -67,6 +67,7 @@ const server = http.createServer(async (req, res) => {
       if (!room.players[playerId] || !guess) return json(res, { status: 'error' });
       const q = room.questions[room.currentQuestion];
       let points = 0, alreadyRevealed = false;
+      let matchedAnswer = false;
       for (const answer of q.answers) {
         const options = answer.text.split(/\s*[\/,]\s*|\s+or\s+/i);
         const matches = options.some(option => {
@@ -74,13 +75,16 @@ const server = http.createServer(async (req, res) => {
           return target && (candidate === target || (candidate.length >= 4 && levenshtein(candidate, target) <= 1));
         }) || clean(guess) === clean(answer.text);
         if (!matches) continue;
+        matchedAnswer = true;
         if (answer.revealed) alreadyRevealed = true;
         else { answer.revealed = true; points = Number(answer.points) || 0; room.players[playerId].score += points; }
         break;
       }
+      const strikeAdded = !matchedAnswer || alreadyRevealed;
+      if (strikeAdded) room.strikes = Math.min(3, room.strikes + 1);
       room.submissions.push({ playerId, name: room.players[playerId].name, guess, points, time: new Date().toLocaleTimeString('en-GB', { hour12: false }) });
       saveRoom(room);
-      return json(res, { status: 'ok', points, alreadyRevealed });
+      return json(res, { status: 'ok', points, alreadyRevealed, strikeAdded, strikes: room.strikes });
     }
     if (action === 'host_action') {
       const cmd = params.get('cmd') || '', qIdx = room.currentQuestion;
