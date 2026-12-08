@@ -167,3 +167,18 @@
     align-items: center;
     gap: 10px;
   }
+  .submission-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .submission-actions button {
+    padding: 6px 12px;
+    font-size: 12px;
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .submission { align-items: flex-start; flex-direction: column; }
+    .submission-actions { justify-content: flex-start; }
+  }
