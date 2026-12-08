@@ -26,17 +26,22 @@ async function joinRoom() {
   fd.append('name', name);
   fd.append('avatar', selectedAvatar);
 
-  const res = await fetch(apiUrl('action=join'), { method: 'POST', body: fd });
-  const data = await res.json();
-  if (data.status === 'ok') {
+  try {
+    const res = await fetch(apiUrl('action=join'), { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status !== 'ok') {
+      alert(data.message === 'Room not found' ? 'Room not found. Check the PIN and make sure the host is still in the room.' : (data.message || 'Could not join the room.'));
+      return;
+    }
     playerId = data.playerId;
     document.getElementById('playerLabel').textContent = `${selectedAvatar} ${name.toUpperCase()}`;
     document.getElementById('joinCard').style.display = 'none';
     document.getElementById('playCard').style.display = 'block';
     syncPlayer();
     setInterval(syncPlayer, 1500);
-  } else {
-    alert('Invalid Room PIN');
+  } catch (error) {
+    console.error('Room join failed:', error);
+    alert('Could not contact the game server. Check the internet connection and try again.');
   }
 }
 
