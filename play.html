@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Classroom Feud</title>
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+
+<div class="logo-badge">CLASSROOM FEUD</div>
+
+<div id="joinCard" class="box">
+  <h3 style="color:#fde047;margin:0 0 10px;">CONTESTANT SIGN-IN</h3>
+  <input type="text" id="pinInput" placeholder="6-Digit Room PIN" maxlength="6">
+  <input type="text" id="nameInput" placeholder="Your Nickname" maxlength="16">
+
+  <div style="font-size:12px;color:#cbd5e1;font-weight:700;margin-top:8px;text-transform:uppercase;">Pick Your Character</div>
+  <div class="avatar-grid" id="avatarGrid"></div>
+
+  <button class="primary-btn" onclick="joinRoom()">Step Up to the Podium</button>
+</div>
+
+<div id="playCard" class="box" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:#cbd5e1;font-size:15px;">
+    <span id="playerLabel" style="color:#fde047;"></span>
+    <span>Score: <span id="myScore" style="color:#4ade80;font-size:18px;">0</span></span>
+  </div>
+
+  <h3 id="promptText" style="margin:14px 0 10px;color:#fff;"></h3>
+
+  <input type="text" id="guessInput" placeholder="Type your survey guess..." autocomplete="off" onkeydown="if(event.key==='Enter') submitGuess()">
+  <button class="primary-btn" onclick="submitGuess()">Survey Says!</button>
+  <div id="feedback"></div>
+
+  <div style="border-top: 1px solid #334155; margin-top: 14px; padding-top: 10px;">
+    <div style="font-size: 12px; font-weight: 800; color: #fde047; text-transform: uppercase; letter-spacing: 1px;">Live Survey Board</div>
+    <div id="playerBoard" class="mini-board"></div>
+    <div id="playerStrikes" class="strikes-bar"></div>
+  </div>
+</div>
+
+<script src="play.js" defer></script>
+</body>
+</html>
+

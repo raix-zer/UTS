@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Host - Classroom Feud Studio</title>
+<link rel="stylesheet" href="host.css">
+</head>
+<body>
+
+<div class="header-wrap">
+  <div class="logo-badge">CLASSROOM FEUD</div>
+  <div class="sub-badge">Host Control Podium</div>
+</div>
+
+<div id="setup" class="card">
+  <h2>1. Customize Survey Questions & Answers</h2>
+  <div id="questionBuilder"></div>
+  <div style="margin-top: 12px;">
+    <button type="button" class="btn-blue" onclick="addQuestionBlock()">+ Add Another Question</button>
+    <button type="button" class="btn-gold" onclick="launchGame()">Launch Live Studio Room</button>
+  </div>
+</div>
+
+<div id="controls" class="card" style="display:none;">
+  <div class="pin-banner">
+    <div>
+      <div style="font-size:12px;color:#94a3b8;font-weight:800;text-transform:uppercase;">Active Room PIN</div>
+      <div class="pin-pill" id="roomPin"></div>
+    </div>
+    <div>
+      <a id="screenLink" target="_blank" class="screen-btn">📺 Open Projector Board (screen.html)</a>
+    </div>
+  </div>
+
+  <div class="row" style="margin-bottom: 18px;">
+    <button type="button" class="btn-danger" onclick="hostCmd('strike')">❌ Add Strike (X)</button>
+    <button type="button" class="btn-blue" onclick="hostCmd('clear_strikes')">Clear Strikes</button>
+    <button type="button" class="btn-gold" onclick="hostCmd('next')">Next Question →</button>
+  </div>
+
+  <h3 id="activeQuestionTitle" style="color:#fff;background:#172554;padding:12px 16px;border-radius:10px;border:2px solid #60a5fa;"></h3>
+  <div id="answerToggles" style="margin-bottom: 20px;"></div>
+
+  <h3>Live Contestant Submissions</h3>
+  <p style="font-size:13px;color:#94a3b8;margin-top:-6px;">Matching answers auto-score. Click "Award +20" for close synonyms.</p>
+  <div id="submissionsList"></div>
+</div>
+
+<script src="host.js" defer></script>
+</body>
+</html>
+
+

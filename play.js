@@ -1,0 +1,102 @@
+﻿let pin = '', playerId = '';
+const avatars = ['🦊', '🐼', '🦁', '🐸', '🐯', '🐨', '🦄', '🐙', '🦖', '🐧', '🦉', '🤖'];
+let selectedAvatar = avatars[0];
+
+// Build selectable character grid
+const grid = document.getElementById('avatarGrid');
+avatars.forEach((av, i) => {
+  const div = document.createElement('div');
+  div.className = 'avatar-opt' + (i === 0 ? ' selected' : '');
+  div.textContent = av;
+  div.onclick = () => {
+    document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+    div.classList.add('selected');
+    selectedAvatar = av;
+  };
+  grid.appendChild(div);
+});
+
+async function joinRoom() {
+  pin = document.getElementById('pinInput').value.trim();
+  const name = document.getElementById('nameInput').value.trim();
+  if (!pin || !name) return alert('Enter both PIN and Nickname');
+
+  const fd = new URLSearchParams();
+  fd.append('pin', pin);
+  fd.append('name', name);
+  fd.append('avatar', selectedAvatar);
+
+  const res = await fetch('api?action=join', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.status === 'ok') {
+    playerId = data.playerId;
+    document.getElementById('playerLabel').textContent = `${selectedAvatar} ${name.toUpperCase()}`;
+    document.getElementById('joinCard').style.display = 'none';
+    document.getElementById('playCard').style.display = 'block';
+    syncPlayer();
+    setInterval(syncPlayer, 1500);
+  } else {
+    alert('Invalid Room PIN');
+  }
+}
+
+async function submitGuess() {
+  const input = document.getElementById('guessInput');
+  const guess = input.value.trim();
+  if (!guess) return;
+
+  const fd = new URLSearchParams();
+  fd.append('pin', pin);
+  fd.append('playerId', playerId);
+  fd.append('guess', guess);
+
+  input.value = '';
+  const res = await fetch('api?action=submit', { method: 'POST', body: fd });
+  const data = await res.json();
+
+  const fb = document.getElementById('feedback');
+  fb.className = '';
+  void fb.offsetWidth;
+
+  if (data.points > 0) {
+    fb.className = 'fb-success';
+    fb.textContent = `✅ SURVEY SAYS YES! +${data.points} PTS!`;
+  } else if (data.alreadyRevealed) {
+    fb.className = 'fb-taken';
+    fb.textContent = `⚠️ "${guess}" is already on the board!`;
+  } else {
+    fb.className = 'fb-wrong';
+    fb.textContent = `❌ "${guess}" is NOT on the board!`;
+  }
+  syncPlayer();
+}
+
+async function syncPlayer() {
+  const res = await fetch(`api?action=state&pin=${pin}`);
+  const data = await res.json();
+  if (data.status !== 'ok') return;
+
+  const room = data.room;
+  const q = room.questions[room.currentQuestion];
+
+  document.getElementById('promptText').textContent = q.question;
+  if (room.players[playerId]) {
+    document.getElementById('myScore').textContent = room.players[playerId].score;
+  }
+
+  document.getElementById('playerBoard').innerHTML = q.answers.map((a, i) => {
+    if (a.revealed) {
+      return `<div class="mini-tile"><span>#${i + 1} ${a.text.toUpperCase()}</span><span class="mini-pts">${a.points}</span></div>`;
+    }
+    return `<div class="mini-tile hidden"><div class="mini-num">${i + 1}</div></div>`;
+  }).join('');
+
+  document.getElementById('playerStrikes').textContent = '❌ '.repeat(room.strikes);
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('pin')) {
+  document.getElementById('pinInput').value = urlParams.get('pin');
+}
+
+

@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Classroom Feud - Studio Board</title>
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+
+<div id="joinToast"></div>
+
+<div class="studio-top">
+  <div class="show-logo">
+    <span>CLASSROOM</span>
+    <span style="font-size:38px;color:#fff;">FEUD</span>
+  </div>
+
+  <div class="pot-bar" id="boardPot">0</div>
+
+  <div class="join-box">
+    <img id="qrCode" class="qr-img" alt="Scan to Join">
+    <div>
+      <div style="font-size:13px; color:#cbd5e1;">Scan QR or visit:<br><strong style="color:#fff;"><span id="joinAddress"></span></strong></div>
+      <div class="pin-number">PIN: <span id="pinDisplay"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="question-box" id="questionText">Waiting for host to start...</div>
+
+<div class="board-frame">
+  <div class="board" id="boardGrid"></div>
+</div>
+
+<div class="strikes" id="strikesBox"></div>
+
+<div class="leaderboard">
+  <h3>Contestants at the Podium (<span id="playerCount">0</span>)</h3>
+  <div id="leaderboardList" class="contestant-grid"></div>
+</div>
+
+<script src="screen.js" defer></script>
+</body>
+</html>

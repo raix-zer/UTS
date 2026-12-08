@@ -1,0 +1,122 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = __dirname;
+const roomsDir = path.join(root, 'rooms');
+const port = Number(process.env.PORT) || 8000;
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+fs.mkdirSync(roomsDir, { recursive: true });
+
+function readRoom(pin) {
+  if (!/^\d{6}$/.test(pin)) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(roomsDir, `${pin}.json`), 'utf8')); }
+  catch { return null; }
+}
+function saveRoom(room) {
+  fs.writeFileSync(path.join(roomsDir, `${room.pin}.json`), JSON.stringify(room, null, 2));
+}
+function json(res, value) {
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(value));
+}
+async function bodyParams(req) {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  return new URLSearchParams(body);
+}
+function clean(value) { return String(value ?? '').replace(/[^a-z0-9\s]/gi, '').toLowerCase(); }
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (url.pathname === '/api') {
+    const action = url.searchParams.get('action') || '';
+    if (action === 'create') {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      let input;
+      try { input = JSON.parse(raw); } catch { return json(res, { status: 'error' }); }
+      pin = String(Math.floor(100000 + Math.random() * 900000));
+      const questions = (input.questions || []).map(q => ({ question: String(q.question || ''), answers: (q.answers || []).map(a => ({ text: String(a.text || ''), points: Number(a.points) || 10, revealed: false })) }));
+      const room = { pin, currentQuestion: 0, strikes: 0, questions, players: {}, submissions: [] };
+      saveRoom(room);
+      return json(res, { status: 'ok', pin });
+    }
+
+    const params = req.method === 'GET' ? url.searchParams : await bodyParams(req);
+    let pin = (params.get('pin') || url.searchParams.get('pin') || '').replace(/\D/g, '');
+
+    const room = readRoom(pin);
+    if (!room) return json(res, { status: 'error', message: 'Room not found' });
+    if (action === 'state') return json(res, { status: 'ok', room });
+    if (action === 'join') {
+      const name = (params.get('name') || 'Student').trim().slice(0, 80);
+      const avatar = (params.get('avatar') || '🦊').trim().slice(0, 16);
+      const playerId = `p_${Date.now().toString(16)}${Math.random().toString(16).slice(2, 9)}`;
+      room.players[playerId] = { name, avatar, score: 0 };
+      saveRoom(room);
+      return json(res, { status: 'ok', playerId });
+    }
+    if (action === 'submit') {
+      const playerId = params.get('playerId') || '';
+      const guess = (params.get('guess') || '').trim();
+      if (!room.players[playerId] || !guess) return json(res, { status: 'error' });
+      const q = room.questions[room.currentQuestion];
+      let points = 0, alreadyRevealed = false;
+      for (const answer of q.answers) {
+        const options = answer.text.split(/\s*[\/,]\s*|\s+or\s+/i);
+        const matches = options.some(option => {
+          const target = clean(option), candidate = clean(guess);
+          return target && (candidate === target || (candidate.length >= 4 && levenshtein(candidate, target) <= 1));
+        }) || clean(guess) === clean(answer.text);
+        if (!matches) continue;
+        if (answer.revealed) alreadyRevealed = true;
+        else { answer.revealed = true; points = Number(answer.points) || 0; room.players[playerId].score += points; }
+        break;
+      }
+      room.submissions.push({ playerId, name: room.players[playerId].name, guess, points, time: new Date().toLocaleTimeString('en-GB', { hour12: false }) });
+      saveRoom(room);
+      return json(res, { status: 'ok', points, alreadyRevealed });
+    }
+    if (action === 'host_action') {
+      const cmd = params.get('cmd') || '', qIdx = room.currentQuestion;
+      if (cmd === 'reveal') {
+        const answer = room.questions[qIdx]?.answers[Number(params.get('index'))];
+        if (answer) answer.revealed = !answer.revealed;
+      } else if (cmd === 'strike') room.strikes = Math.min(3, room.strikes + 1);
+      else if (cmd === 'clear_strikes') room.strikes = 0;
+      else if (cmd === 'next' && qIdx + 1 < room.questions.length) { room.currentQuestion++; room.strikes = 0; room.submissions = []; }
+      else if (cmd === 'award_manual') {
+        const player = room.players[params.get('playerId')];
+        if (player) player.score += Number.parseInt(params.get('points'), 10) || 0;
+      }
+      saveRoom(room);
+      return json(res, { status: 'ok', room });
+    }
+    return json(res, { status: 'error', message: 'Unknown action' });
+  }
+
+  const requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+  const file = path.resolve(root, `.${requested}`);
+  if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) { res.writeHead(403); return res.end('Forbidden'); }
+  fs.readFile(file, (error, data) => {
+    if (error) { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+function levenshtein(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+}
+
+server.listen(port, '0.0.0.0', () => console.log(`Classroom Feud running at http://localhost:${port}`));
