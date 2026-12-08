@@ -84,7 +84,7 @@ async function pollHost() {
 
   const room = data.room;
   const q = room.questions[room.currentQuestion];
-  document.getElementById('activeQuestionTitle').textContent = `Q${room.currentQuestion + 1} of ${room.questions.length}: ${q.question}  |  Strikes: ${'❌'.repeat(room.strikes) || 'None'}`;
+  document.getElementById('activeQuestionTitle').textContent = `Q${room.currentQuestion + 1} of ${room.questions.length}: ${q.question}`;
 
   document.getElementById('answerToggles').innerHTML = q.answers.map((a, idx) => `
     <button type="button" class="answer-toggle-btn ${a.revealed ? 'btn-green' : 'btn-blue'}" onclick="hostCmd('reveal', {index: ${idx}})">
@@ -94,13 +94,15 @@ async function pollHost() {
   `).join('');
     document.getElementById('submissionsList').innerHTML = room.submissions.slice().reverse().map(function(s) {
     const ptsTag = s.points > 0 ? '<span style="color:#4ade80;font-weight:800;">(+' + s.points + ' pts)</span>' : '';
+    const playerStrikeCount = Number(s.strikes ?? room.players[s.playerId]?.strikes) || 0;
+    const strikeTag = '<span class="submission-strikes">' + '❌'.repeat(playerStrikeCount) + ' ' + playerStrikeCount + '/3 strikes</span>';
     const reviewActions = s.points === 0
       ? '<div class="submission-actions">' +
         '<button type="button" class="btn-gold" onclick="hostCmd(\'award_manual\', {playerId:\'' + s.playerId + '\', points: 20})">Award +20</button>' +
         '</div>'
       : '';
     return '<div class="submission">' +
-      '<span><strong style="color:#fde047;">' + s.name + '</strong> guessed: "' + s.guess + '" ' + ptsTag + '</span>' +
+      '<span><strong style="color:#fde047;">' + s.name + '</strong> guessed: "' + s.guess + '" ' + ptsTag + ' ' + strikeTag + '</span>' +
       reviewActions +
     '</div>';
   }).join('') || '<div style="color:#64748b;font-size:14px;">No guesses submitted for this question yet.</div>';

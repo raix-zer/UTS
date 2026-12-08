@@ -178,6 +178,7 @@
     font-size: 12px;
     margin: 0;
   }
+  .submission-strikes { color: #f87171; font-weight: 800; white-space: nowrap; }
   @media (max-width: 600px) {
     .submission { align-items: flex-start; flex-direction: column; }
     .submission-actions { justify-content: flex-start; }

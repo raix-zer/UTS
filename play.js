@@ -68,10 +68,14 @@ async function submitGuess() {
     fb.textContent = `✅ SURVEY SAYS YES! +${data.points} PTS!`;
   } else if (data.alreadyRevealed) {
     fb.className = 'fb-taken';
-    fb.textContent = `⚠️ "${guess}" is already on the board. Strike added!`;
+    fb.textContent = data.strikeAdded
+      ? `⚠️ "${guess}" is already on the board. Strike added (${data.strikes}/3).`
+      : `⚠️ "${guess}" is already on the board. You are at the 3-strike limit.`;
   } else {
     fb.className = 'fb-wrong';
-    fb.textContent = `❌ "${guess}" is NOT on the board. Strike added!`;
+    fb.textContent = data.strikeAdded
+      ? `❌ "${guess}" is NOT on the board. Strike added (${data.strikes}/3).`
+      : `❌ "${guess}" is NOT on the board. You are at the 3-strike limit.`;
   }
   syncPlayer();
 }
@@ -96,7 +100,8 @@ async function syncPlayer() {
     return `<div class="mini-tile hidden"><div class="mini-num">${i + 1}</div></div>`;
   }).join('');
 
-  document.getElementById('playerStrikes').textContent = '❌ '.repeat(room.strikes);
+  const myStrikes = room.players[playerId]?.strikes || 0;
+  document.getElementById('playerStrikes').textContent = `Your strikes: ${'❌ '.repeat(myStrikes)}${myStrikes}/3`;
 }
 
 const urlParams = new URLSearchParams(window.location.search);

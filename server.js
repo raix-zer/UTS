@@ -57,7 +57,7 @@ const server = http.createServer(async (req, res) => {
       const name = (params.get('name') || 'Student').trim().slice(0, 80);
       const avatar = (params.get('avatar') || '🦊').trim().slice(0, 16);
       const playerId = `p_${Date.now().toString(16)}${Math.random().toString(16).slice(2, 9)}`;
-      room.players[playerId] = { name, avatar, score: 0 };
+      room.players[playerId] = { name, avatar, score: 0, strikes: 0 };
       saveRoom(room);
       return json(res, { status: 'ok', playerId });
     }
@@ -80,20 +80,33 @@ const server = http.createServer(async (req, res) => {
         else { answer.revealed = true; points = Number(answer.points) || 0; room.players[playerId].score += points; }
         break;
       }
-      const strikeAdded = !matchedAnswer || alreadyRevealed;
-      if (strikeAdded) room.strikes = Math.min(3, room.strikes + 1);
-      room.submissions.push({ playerId, name: room.players[playerId].name, guess, points, time: new Date().toLocaleTimeString('en-GB', { hour12: false }) });
+      const strikeRequested = !matchedAnswer || alreadyRevealed;
+      const player = room.players[playerId];
+      player.strikes = Number(player.strikes) || 0;
+      const strikeAdded = strikeRequested && player.strikes < 3;
+      if (strikeAdded) player.strikes++;
+      room.submissions.push({ playerId, name: room.players[playerId].name, guess, points, strikes: player.strikes, time: new Date().toLocaleTimeString('en-GB', { hour12: false }) });
       saveRoom(room);
-      return json(res, { status: 'ok', points, alreadyRevealed, strikeAdded, strikes: room.strikes });
+      return json(res, { status: 'ok', points, alreadyRevealed, strikeAdded, strikes: player.strikes });
     }
     if (action === 'host_action') {
       const cmd = params.get('cmd') || '', qIdx = room.currentQuestion;
       if (cmd === 'reveal') {
         const answer = room.questions[qIdx]?.answers[Number(params.get('index'))];
         if (answer) answer.revealed = !answer.revealed;
-      } else if (cmd === 'strike') room.strikes = Math.min(3, room.strikes + 1);
-      else if (cmd === 'clear_strikes') room.strikes = 0;
-      else if (cmd === 'next' && qIdx + 1 < room.questions.length) { room.currentQuestion++; room.strikes = 0; room.submissions = []; }
+      } else if (cmd === 'strike') {
+        const player = room.players[params.get('playerId')];
+        if (player) player.strikes = Math.min(3, (Number(player.strikes) || 0) + 1);
+      } else if (cmd === 'clear_strikes') {
+        room.strikes = 0;
+        Object.values(room.players).forEach(player => { player.strikes = 0; });
+      }
+      else if (cmd === 'next' && qIdx + 1 < room.questions.length) {
+        room.currentQuestion++;
+        room.strikes = 0;
+        room.submissions = [];
+        Object.values(room.players).forEach(player => { player.strikes = 0; });
+      }
       else if (cmd === 'award_manual') {
         const player = room.players[params.get('playerId')];
         if (player) player.score += Number.parseInt(params.get('points'), 10) || 0;

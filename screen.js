@@ -108,7 +108,7 @@ function renderPlayers(entries) {
       }
       setText(card.querySelector('.player-avatar'), p.avatar || '🦊');
       setText(card.querySelector('.player-name'), p.name);
-      setText(card.querySelector('.player-score'), `${p.score} pts`);
+      setText(card.querySelector('.player-score'), `${p.score} pts · ${p.strikes || 0}/3 strikes`);
 
       // Move the card only if its rank changed
       if (list.children[position] !== card) {
@@ -131,8 +131,6 @@ async function refreshBoard() {
   setText(document.getElementById('boardPot'), pot);
 
   renderBoard(q, `${room.currentQuestion}|${q.question}`);
-
-  setText(document.getElementById('strikesBox'), '❌ '.repeat(room.strikes));
 
   // Detect newly joined players and trigger pop-up banner
   const entries = Object.entries(room.players);
