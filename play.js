@@ -26,7 +26,7 @@ async function joinRoom() {
   fd.append('name', name);
   fd.append('avatar', selectedAvatar);
 
-  const res = await fetch('api?action=join', { method: 'POST', body: fd });
+  const res = await fetch(apiUrl('action=join'), { method: 'POST', body: fd });
   const data = await res.json();
   if (data.status === 'ok') {
     playerId = data.playerId;
@@ -51,7 +51,7 @@ async function submitGuess() {
   fd.append('guess', guess);
 
   input.value = '';
-  const res = await fetch('api?action=submit', { method: 'POST', body: fd });
+  const res = await fetch(apiUrl('action=submit'), { method: 'POST', body: fd });
   const data = await res.json();
 
   const fb = document.getElementById('feedback');
@@ -72,7 +72,7 @@ async function submitGuess() {
 }
 
 async function syncPlayer() {
-  const res = await fetch(`api?action=state&pin=${pin}`);
+  const res = await fetch(apiUrl(`action=state&pin=${pin}`));
   const data = await res.json();
   if (data.status !== 'ok') return;
 
@@ -98,5 +98,6 @@ const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('pin')) {
   document.getElementById('pinInput').value = urlParams.get('pin');
 }
+
 
 

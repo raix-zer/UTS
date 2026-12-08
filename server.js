@@ -30,6 +30,10 @@ function clean(value) { return String(value ?? '').replace(/[^a-z0-9\s]/gi, '').
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname === '/api') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     const action = url.searchParams.get('action') || '';
     if (action === 'create') {
       let raw = '';

@@ -46,7 +46,7 @@ async function launchGame() {
   }
 
   try {
-    const res = await fetch('api?action=create', {
+    const res = await fetch(apiUrl('action=create'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ questions })
@@ -73,12 +73,12 @@ async function hostCmd(cmd, extra = {}) {
   fd.append('pin', pin);
   fd.append('cmd', cmd);
   for (const k in extra) fd.append(k, extra[k]);
-  await fetch('api?action=host_action', { method: 'POST', body: fd });
+  await fetch(apiUrl('action=host_action'), { method: 'POST', body: fd });
   pollHost();
 }
 
 async function pollHost() {
-  const res = await fetch(`api?action=state&pin=${pin}`);
+  const res = await fetch(apiUrl(`action=state&pin=${pin}`));
   const data = await res.json();
   if (data.status !== 'ok') return;
 
@@ -103,6 +103,7 @@ async function pollHost() {
     '</div>';
   }).join('') || '<div style="color:#64748b;font-size:14px;">No guesses submitted for this question yet.</div>';
 }
+
 
 
 

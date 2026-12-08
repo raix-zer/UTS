@@ -118,7 +118,7 @@ function renderPlayers(entries) {
 }
 
 async function refreshBoard() {
-  const res = await fetch(`api?action=state&pin=${encodeURIComponent(pin)}`, { cache: 'no-store' });
+  const res = await fetch(apiUrl(`action=state&pin=${encodeURIComponent(pin)}`), { cache: 'no-store' });
   const data = await res.json();
   if (data.status !== 'ok') return;
 
@@ -160,5 +160,6 @@ async function pollBoard() {
 }
 
 pollBoard();
+
 
 
