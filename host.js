@@ -64,7 +64,7 @@ async function launchGame() {
     setInterval(pollHost, 1500);
   } catch (error) {
     console.error('Room launch failed:', error);
-    alert('Could not launch the room. Start the app with "node server.js" and open http://localhost:8000, then try again.');
+    alert('Could not connect to the game server. Check your internet connection and try again.');
   }
 }
 
