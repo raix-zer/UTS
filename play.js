@@ -126,7 +126,7 @@ async function submitGuess() {
     fb.className = 'fb-wrong';
     fb.textContent = data.strikeAdded
       ? `❌ "${guess}" is NOT on the board. Strike added (${data.strikes}/3).`
-      : `❌ "${guess}" is NOT on the board. You are at the 3-strike limit.`;
+      : `❌ "You are at the 3-strike limit.`;
   }
   syncPlayer();
 }
