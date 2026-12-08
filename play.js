@@ -38,11 +38,19 @@ async function joinRoom() {
     playerId = data.playerId;
     playerName = name;
     localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify({ pin, playerId, name, avatar: selectedAvatar }));
+    setPlayerUrl();
     showPlayerCard();
   } catch (error) {
     console.error('Room join failed:', error);
     alert('Could not contact the game server. Check the internet connection and try again.');
   }
+}
+
+function setPlayerUrl() {
+  const currentUrl = new URL(window.location.href);
+  currentUrl.searchParams.set('pin', pin);
+  currentUrl.searchParams.set('playerId', playerId);
+  history.replaceState(null, '', `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
 }
 
 function showPlayerCard() {
@@ -58,6 +66,10 @@ function clearPlayerSession(showSignIn = true) {
   if (syncTimer) clearInterval(syncTimer);
   syncTimer = null;
   localStorage.removeItem(PLAYER_SESSION_KEY);
+  const currentUrl = new URL(window.location.href);
+  currentUrl.searchParams.delete('pin');
+  currentUrl.searchParams.delete('playerId');
+  history.replaceState(null, '', `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   pin = '';
   playerId = '';
   if (showSignIn) {
@@ -127,6 +139,11 @@ async function syncPlayer() {
     clearPlayerSession();
     return;
   }
+  const player = room.players[playerId];
+  playerName = player.name || playerName;
+  selectedAvatar = player.avatar || selectedAvatar;
+  document.getElementById('playerLabel').textContent = `${selectedAvatar} ${playerName.toUpperCase()}`;
+  localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify({ pin, playerId, name: playerName, avatar: selectedAvatar }));
   const q = room.questions[room.currentQuestion];
 
   document.getElementById('promptText').textContent = q.question;
@@ -147,16 +164,22 @@ async function syncPlayer() {
 
 const urlParams = new URLSearchParams(window.location.search);
 const urlPin = urlParams.get('pin') || '';
+const urlPlayerId = urlParams.get('playerId') || '';
 let savedSession = null;
 try { savedSession = JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY) || 'null'); }
 catch { localStorage.removeItem(PLAYER_SESSION_KEY); }
 
 if (urlPin) document.getElementById('pinInput').value = urlPin;
-if (savedSession && savedSession.pin && savedSession.playerId && (!urlPin || urlPin === savedSession.pin)) {
+if (savedSession && savedSession.pin && savedSession.playerId && (!urlPin || urlPin === savedSession.pin) && (!urlPlayerId || urlPlayerId === savedSession.playerId)) {
   pin = savedSession.pin;
   playerId = savedSession.playerId;
   playerName = savedSession.name || 'Player';
   selectedAvatar = savedSession.avatar || avatars[0];
+  showPlayerCard();
+} else if (urlPin && urlPlayerId) {
+  pin = urlPin;
+  playerId = urlPlayerId;
+  playerName = 'Player';
   showPlayerCard();
 }
 

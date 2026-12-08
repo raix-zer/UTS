@@ -22,6 +22,7 @@
 </div>
 
 <div id="playCard" class="box" style="display:none;">
+  <button type="button" class="leave-btn" onclick="leaveRoom()">← Leave Game</button>
   <div style="display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:#cbd5e1;font-size:15px;">
     <span id="playerLabel" style="color:#fde047;"></span>
     <span>Score: <span id="myScore" style="color:#4ade80;font-size:18px;">0</span></span>
@@ -38,7 +39,6 @@
     <div id="playerBoard" class="mini-board"></div>
     <div id="playerStrikes" class="strikes-bar"></div>
   </div>
-  <button type="button" class="leave-btn" onclick="leaveRoom()">Leave Game</button>
 </div>
 
 <script src="api-config.js"></script>
