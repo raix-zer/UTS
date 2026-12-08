@@ -1,0 +1,54 @@
+{
+    "pin": "349234",
+    "currentQuestion": 0,
+    "strikes": 0,
+    "questions": [
+        {
+            "question": "Name something students forget to bring to class",
+            "answers": [
+                {
+                    "text": "Pen \/ Pencil",
+                    "points": 40,
+                    "revealed": false
+                },
+                {
+                    "text": "Notebook \/ Paper",
+                    "points": 25,
+                    "revealed": false
+                },
+                {
+                    "text": "Homework",
+                    "points": 20,
+                    "revealed": true
+                },
+                {
+                    "text": "Charger \/ Laptop",
+                    "points": 15,
+                    "revealed": false
+                }
+            ]
+        }
+    ],
+    "players": {
+        "p_6b0aad9e88bfe": {
+            "name": "Yhan",
+            "score": 280
+        }
+    },
+    "submissions": [
+        {
+            "playerId": "p_6b0aad9e88bfe",
+            "name": "Yhan",
+            "guess": "Homework",
+            "points": 20,
+            "time": "11:32:06"
+        },
+        {
+            "playerId": "p_6b0aad9e88bfe",
+            "name": "Yhan",
+            "guess": "Pen",
+            "points": 0,
+            "time": "11:32:20"
+        }
+    ]
+}

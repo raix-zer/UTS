@@ -1,0 +1,34 @@
+{
+    "pin": "137639",
+    "currentQuestion": 0,
+    "strikes": 0,
+    "questions": [
+        {
+            "question": "Name something students forget to bring to class",
+            "answers": [
+                {
+                    "text": "Pen \/ Pencil",
+                    "points": 40,
+                    "revealed": false
+                },
+                {
+                    "text": "Notebook \/ Paper",
+                    "points": 25,
+                    "revealed": false
+                },
+                {
+                    "text": "Homework",
+                    "points": 20,
+                    "revealed": false
+                },
+                {
+                    "text": "Charger \/ Laptop",
+                    "points": 15,
+                    "revealed": false
+                }
+            ]
+        }
+    ],
+    "players": [],
+    "submissions": []
+}
