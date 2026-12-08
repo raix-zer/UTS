@@ -31,7 +31,7 @@
   <h3 id="promptText" style="margin:14px 0 10px;color:#fff;"></h3>
 
   <input type="text" id="guessInput" placeholder="Type your survey guess..." autocomplete="off" onkeydown="if(event.key==='Enter') submitGuess()">
-  <button class="primary-btn" onclick="submitGuess()">Survey Says!</button>
+  <button id="submitGuessButton" class="primary-btn" onclick="submitGuess()">Survey Says!</button>
   <div id="feedback"></div>
 
   <div style="border-top: 1px solid #334155; margin-top: 14px; padding-top: 10px;">

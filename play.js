@@ -93,6 +93,7 @@ async function leaveRoom() {
 
 async function submitGuess() {
   const input = document.getElementById('guessInput');
+  if (input.disabled) return;
   const guess = input.value.trim();
   if (!guess) return;
 
@@ -106,6 +107,10 @@ async function submitGuess() {
   const data = await res.json();
 
   const fb = document.getElementById('feedback');
+  if (data.message === 'strike_limit') {
+    syncPlayer();
+    return;
+  }
   fb.className = '';
   void fb.offsetWidth;
 
@@ -160,6 +165,19 @@ async function syncPlayer() {
 
   const myStrikes = room.players[playerId]?.strikes || 0;
   document.getElementById('playerStrikes').textContent = `Your strikes: ${'❌ '.repeat(myStrikes)}${myStrikes}/3`;
+  const lockedOut = myStrikes >= 3;
+  document.getElementById('guessInput').disabled = lockedOut;
+  document.getElementById('submitGuessButton').disabled = lockedOut;
+  const feedback = document.getElementById('feedback');
+  if (lockedOut) {
+    feedback.className = 'fb-taken';
+    feedback.textContent = 'You have 3 strikes. Wait for the next question to answer again.';
+    feedback.dataset.strikeLock = 'true';
+  } else if (feedback.dataset.strikeLock === 'true') {
+    feedback.className = '';
+    feedback.textContent = '';
+    delete feedback.dataset.strikeLock;
+  }
 }
 
 const urlParams = new URLSearchParams(window.location.search);

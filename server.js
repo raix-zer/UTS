@@ -72,6 +72,9 @@ const server = http.createServer(async (req, res) => {
       const playerId = params.get('playerId') || '';
       const guess = (params.get('guess') || '').trim();
       if (!room.players[playerId] || !guess) return json(res, { status: 'error' });
+      if ((Number(room.players[playerId].strikes) || 0) >= 3) {
+        return json(res, { status: 'error', message: 'strike_limit' });
+      }
       const q = room.questions[room.currentQuestion];
       let points = 0, alreadyRevealed = false;
       let matchedAnswer = false;
