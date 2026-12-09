@@ -1,5 +1,16 @@
 ﻿let pin = '';
 
+const reflectionQuestions = [
+  { question: 'What is one blind spot or habit you have right now in Grade 11/12 that you know you need to fix before entering college?' },
+  { question: 'Name one major Energy Drainer you expect to face in college (like commuting, thesis, or budgeting), and one Energy Giver you will use to recharge.' },
+  { question: 'Give one Core Value you refuse to compromise when you enter a new college barkada or campus organization.' },
+  {
+    question: 'Turn this vague college wish into a 14-Day SMART Process Goal: “I want to stop cramming my schoolwork.”',
+    helper: 'Sample winning answer: “For the next 14 days, I will spend 5 minutes every night at 8:00 PM listing tomorrow’s top priority task and putting my phone away.”'
+  },
+  { question: 'What exact 5-minute daily habit are you starting tonight for the next 14 days to prepare yourself for college?' }
+];
+
 function addQuestionBlock(qText = '', answers = [['', 40], ['', 30], ['', 20], ['', 10]], focusNewBlock = false) {
   const container = document.getElementById('questionBuilder');
   const qNum = container.children.length + 1;
@@ -50,21 +61,25 @@ addQuestionBlock('What is the #1 5-minute daily habit that turns a vague wish in
   ['Waiting until exam week to open your notes', 20],
   ['Scrolling Tiktok until 2:00 AM', 15]
 ]);
-async function launchGame() {
-  const blocks = document.querySelectorAll('.q-block');
-  const questions = [];
-  blocks.forEach(b => {
-    const qText = b.querySelector('.q-text').value.trim();
-    const texts = b.querySelectorAll('.a-text');
-    const pts = b.querySelectorAll('.a-pts');
-    const answers = [];
-    texts.forEach((t, i) => {
-      if (t.value.trim()) answers.push({ text: t.value.trim(), points: parseInt(pts[i].value) || 10 });
+async function launchGame(mode = 'survey') {
+  let questions = [];
+  if (mode === 'reflection') {
+    questions = reflectionQuestions.map(item => ({ ...item, answers: [] }));
+  } else {
+    const blocks = document.querySelectorAll('.q-block');
+    blocks.forEach(b => {
+      const qText = b.querySelector('.q-text').value.trim();
+      const texts = b.querySelectorAll('.a-text');
+      const pts = b.querySelectorAll('.a-pts');
+      const answers = [];
+      texts.forEach((t, i) => {
+        if (t.value.trim()) answers.push({ text: t.value.trim(), points: parseInt(pts[i].value) || 10 });
+      });
+      if (qText && answers.length) questions.push({ question: qText, answers });
     });
-    if (qText && answers.length) questions.push({ question: qText, answers });
-  });
+  }
 
-  if (!questions.length) {
+  if (!questions.length || (mode === 'survey' && !questions.some(q => q.answers.length))) {
     alert('Please enter at least 1 question and 1 answer.');
     return;
   }
@@ -73,7 +88,7 @@ async function launchGame() {
     const res = await fetch(apiUrl('action=create'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questions })
+      body: JSON.stringify({ questions, mode })
     });
     if (!res.ok) throw new Error(`Server returned ${res.status}`);
     const data = await res.json();
@@ -108,6 +123,19 @@ async function pollHost() {
 
   const room = data.room;
   const q = room.questions[room.currentQuestion];
+  const isReflection = room.mode === 'reflection';
+  document.getElementById('surveyHostControls').style.display = isReflection ? 'none' : 'block';
+  document.getElementById('reflectionHostControls').style.display = isReflection ? 'block' : 'none';
+  if (isReflection) {
+    document.getElementById('reflectionHostCounter').textContent = room.completed
+      ? 'Reflection Round Complete'
+      : `Reflection Question ${room.currentQuestion + 1} of ${room.questions.length}`;
+    document.getElementById('reflectionHostQuestion').textContent = q.question;
+    document.getElementById('reflectionHostHelper').textContent = q.helper || 'Players answer aloud. Press next when the discussion is complete.';
+    const nextButton = document.getElementById('nextReflectionButton');
+    nextButton.disabled = room.completed;
+    nextButton.textContent = room.completed ? 'Reflection Round Complete' : 'Next Reflection Question →';
+  }
   document.getElementById('activeQuestionTitle').textContent = `Q${room.currentQuestion + 1} of ${room.questions.length}: ${q.question}`;
 
   document.getElementById('answerToggles').innerHTML = q.answers.map((a, idx) => `

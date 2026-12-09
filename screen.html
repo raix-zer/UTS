@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Classroom Feud - Studio Board</title>
-<link rel="stylesheet" href="screen.css?v=5">
+<link rel="stylesheet" href="screen.css?v=6">
 </head>
 <body>
 
@@ -16,6 +16,7 @@
   </div>
 </div>
 
+<div id="surveyPresentation">
 <div class="studio-top">
   <div class="show-logo">
     <span>CLASSROOM</span>
@@ -44,9 +45,17 @@
   <h3>Contestants at the Podium (<span id="playerCount">0</span>)</h3>
   <div id="leaderboardList" class="contestant-grid"></div>
 </div>
+</div>
+
+<main id="reflectionPresentation" class="reflection-presentation" hidden>
+  <div class="reflection-kicker">BONUS PRIZE ROUND · COLLEGE LIFE “SURVEY SAYS!” CHALLENGE</div>
+  <div id="reflectionCounter" class="reflection-counter"></div>
+  <h1 id="reflectionQuestion"></h1>
+  <p id="reflectionHelper" class="reflection-helper">Raise your hand and share your answer aloud.</p>
+</main>
 
 <script src="api-config.js"></script>
-<script src="screen.js?v=5" defer></script>
+<script src="screen.js?v=6" defer></script>
 </body>
 </html>
 

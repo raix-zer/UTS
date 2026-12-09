@@ -35,7 +35,22 @@ function clean(value) {
 }
 
 const phraseSynonyms = [
-  ['all nighter', 'all nighters', 'pull all nighters', 'pulling all nighters', 'pilling all nighters', 'pull an all nighter', 'pulling an all nighter', 'stay up late', 'staying up late', 'stayed up late', 'stay up all night', 'staying up all night', 'up all night', 'stay awake all night', 'staying awake all night', 'awake all night', 'working all night', 'work through the night', 'studying all night', 'studying through the night', 'not sleeping all night', 'no sleep all night'],
+  ['all nighter', 'all nighters', 'pull all nighters', 'pulling all nighters', 'pilling all nighters', 'pull an all nighter', 'pulling an all nighter', 'stay up late', 'staying up late', 'stayed up late', 'stay up all night', 'staying up all night', 'up all night', 'stay awake all night', 'staying awake all night', 'awake all night', 'working all night', 'work through the night', 'studying all night', 'studying through the night', 'not sleeping all night', 'no sleep all night', 'cramming major requirements', 'cramming for deadlines'],
+  ['taking notes in class', 'writing notes during class', 'writing down lecture notes', 'making class notes', 'note taking during a lecture', 'recording important points from class'],
+  ['joining a campus club', 'joining a student organization', 'joining a college club', 'participating in a campus organization', 'taking part in a student club', 'getting involved in campus activities'],
+  ['eating lunch with blockmates', 'having lunch with classmates', 'sharing lunch with classmates', 'eating with school friends', 'having a meal with blockmates', 'sharing a meal with classmates'],
+  ['integrity self discipline', 'integrity and self discipline', 'honesty and self discipline', 'personal integrity', 'being honest and disciplined', 'staying true to your values', 'doing the right thing even under pressure'],
+  ['following the crowd', 'going along with the crowd', 'doing what everyone else does', 'copying what friends do', 'giving in to peer pressure', 'conforming to peer pressure'],
+  ['looking cool on social media', 'trying to look cool online', 'seeking social media approval', 'seeking online validation', 'trying to impress people online', 'caring about online image'],
+  ['avoiding hard subjects', 'avoiding difficult subjects', 'avoiding tough courses', 'avoiding challenging classes', 'steering clear of hard subjects', 'choosing not to take difficult courses'],
+  ['asking trusted mentors teachers or friends for honest feedback', 'asking trusted people for honest feedback', 'seeking honest advice from mentors', 'getting candid feedback from teachers', 'asking friends about your strengths and weaknesses', 'consulting people you trust about your abilities', 'getting feedback about your strengths and blind spots'],
+  ['just picking whatever your best friend picks', 'choosing whatever your best friend chooses', 'following your best friends choice', 'copying your friends course choice', 'picking the same course as your friend', 'letting a friend choose your course'],
+  ['guessing blindly without reflecting', 'making a choice without reflection', 'choosing without thinking it through', 'making a random guess', 'picking randomly without self reflection', 'deciding without considering your strengths'],
+  ['ignoring your weaknesses until graduation', 'ignoring weaknesses until graduation', 'neglecting your weaknesses', 'refusing to work on your weaknesses', 'leaving your blind spots unaddressed', 'waiting until graduation to fix weaknesses'],
+  ['spending 5 minutes every night for 14 days reviewing your task and triggers', 'reviewing your tasks and triggers for 5 minutes each night', 'doing a nightly five minute review for two weeks', 'spending five minutes a night tracking tasks and triggers', 'reviewing your daily task and habit triggers for fourteen days', 'tracking your routine for five minutes every night'],
+  ['saying i hope this semester goes well', 'hoping the semester goes well without a plan', 'making a vague wish instead of a goal', 'wishing for success without planning', 'setting no specific process goal'],
+  ['waiting until exam week to open your notes', 'waiting until exams to study', 'procrastinating until exam week', 'cramming at the last minute', 'putting off studying until exams', 'opening your notes only right before an exam'],
+  ['scrolling tiktok until 2 00 am', 'scrolling tiktok until 2 am', 'staying up late scrolling tiktok', 'watching tiktok late into the night', 'scrolling social media until 2 am', 'spending late nights watching short videos'],
   ['homework', 'schoolwork', 'school work', 'assignment', 'assignments', 'doing homework', 'completing assignments'],
   ['computer', 'computers', 'laptop', 'laptops', 'pc', 'desktop computer'],
   ['phone', 'phones', 'mobile phone', 'cell phone', 'cellphone', 'smartphone'],
@@ -84,8 +99,9 @@ const server = http.createServer(async (req, res) => {
       let input;
       try { input = JSON.parse(raw); } catch { return json(res, { status: 'error' }); }
       const pin = String(Math.floor(100000 + Math.random() * 900000));
-      const questions = (input.questions || []).map(q => ({ question: String(q.question || ''), answers: (q.answers || []).map(a => ({ text: String(a.text || ''), points: Number(a.points) || 10, revealed: false })) }));
-      const room = { pin, currentQuestion: 0, completed: false, strikes: 0, questions, players: {}, submissions: [] };
+      const questions = (input.questions || []).map(q => ({ question: String(q.question || ''), helper: String(q.helper || ''), answers: (q.answers || []).map(a => ({ text: String(a.text || ''), points: Number(a.points) || 10, revealed: false })) }));
+      const mode = input.mode === 'reflection' ? 'reflection' : 'survey';
+      const room = { pin, mode, currentQuestion: 0, completed: false, strikes: 0, questions, players: {}, submissions: [] };
       saveRoom(room);
       return json(res, { status: 'ok', pin });
     }

@@ -158,8 +158,21 @@ async function refreshBoard() {
   if (data.status !== 'ok') return;
 
   const room = data.room;
-  if (room.completed) showGameComplete();
   const q = room.questions[room.currentQuestion];
+  const surveyPresentation = document.getElementById('surveyPresentation');
+  const reflectionPresentation = document.getElementById('reflectionPresentation');
+  if (room.mode === 'reflection') {
+    surveyPresentation.hidden = true;
+    reflectionPresentation.hidden = false;
+    setText(document.getElementById('reflectionCounter'), `Question ${room.currentQuestion + 1} of ${room.questions.length}`);
+    setText(document.getElementById('reflectionQuestion'), q.question);
+    setText(document.getElementById('reflectionHelper'), q.helper || 'Raise your hand and share your answer aloud.');
+    if (room.completed) showGameComplete();
+    return;
+  }
+  surveyPresentation.hidden = false;
+  reflectionPresentation.hidden = true;
+  if (room.completed) showGameComplete();
   setText(document.getElementById('questionText'), q.question);
 
   let pot = 0;
