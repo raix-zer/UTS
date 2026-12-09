@@ -117,6 +117,27 @@ function renderPlayers(entries) {
     });
 }
 
+function renderAnswerStatus(room) {
+  const status = document.getElementById('answerStatus');
+  const players = Object.entries(room.players || {});
+  if (players.length === 0) {
+    status.className = 'answer-status waiting';
+    setText(status, 'Waiting for players to join.');
+    return;
+  }
+
+  const submitted = new Set((room.submissions || []).map(s => s.playerId));
+  const waiting = players.filter(([id]) => !submitted.has(id)).map(([, player]) => player.name);
+  if (waiting.length === 0) {
+    status.className = 'answer-status complete';
+    setText(status, `✅ All players have answered! (${players.length}/${players.length})`);
+  } else {
+    const answeredCount = players.length - waiting.length;
+    status.className = 'answer-status waiting';
+    setText(status, `⏳ Waiting for ${waiting.length === 1 ? 'player' : 'players'}: ${waiting.join(', ')} · ${answeredCount}/${players.length} answered`);
+  }
+}
+
 async function refreshBoard() {
   const res = await fetch(apiUrl(`action=state&pin=${encodeURIComponent(pin)}`), { cache: 'no-store' });
   const data = await res.json();
@@ -144,6 +165,7 @@ async function refreshBoard() {
   });
 
   renderPlayers(entries);
+  renderAnswerStatus(room);
 }
 
 // Wait for each request to finish before scheduling the next one

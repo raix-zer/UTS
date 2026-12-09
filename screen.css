@@ -112,6 +112,27 @@
     box-shadow: 0 8px 25px rgba(0,0,0,0.6);
   }
 
+  .answer-status {
+    max-width: 1050px;
+    margin: -10px auto 18px;
+    padding: 10px 16px;
+    border: 2px solid #60a5fa;
+    border-radius: 10px;
+    background: #172554;
+    color: #bfdbfe;
+    font: 700 17px system-ui, sans-serif;
+    text-align: center;
+  }
+  .answer-status.complete {
+    border-color: #22c55e;
+    background: #14532d;
+    color: #bbf7d0;
+  }
+  .answer-status.waiting {
+    border-color: #f59e0b;
+    background: #78350f;
+    color: #fde68a;
+  }
   .board-frame {
     background: linear-gradient(180deg, #f59e0b, #b45309);
     padding: 12px;
