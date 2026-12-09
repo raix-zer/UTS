@@ -138,12 +138,31 @@ function renderAnswerStatus(room) {
   }
 }
 
+function showGameComplete() {
+  const overlay = document.getElementById('gameComplete');
+  overlay.classList.add('show');
+  const confetti = document.getElementById('confetti');
+  if (confetti.childElementCount) return;
+  const colors = ['#fde047', '#22c55e', '#60a5fa', '#f472b6', '#fb923c', '#c084fc'];
+  for (let i = 0; i < 90; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.backgroundColor = colors[i % colors.length];
+    piece.style.animationDelay = `${Math.random() * 3.8}s`;
+    piece.style.animationDuration = `${3 + Math.random() * 2}s`;
+    piece.style.setProperty('--drift', `${Math.random() * 180 - 90}px`);
+    confetti.appendChild(piece);
+  }
+}
+
 async function refreshBoard() {
   const res = await fetch(apiUrl(`action=state&pin=${encodeURIComponent(pin)}`), { cache: 'no-store' });
   const data = await res.json();
   if (data.status !== 'ok') return;
 
   const room = data.room;
+  if (room.completed) showGameComplete();
   const q = room.questions[room.currentQuestion];
   setText(document.getElementById('questionText'), q.question);
 

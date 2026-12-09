@@ -31,6 +31,45 @@
     opacity: 1;
     transform: translateX(-50%) scale(1);
   }
+  .game-complete {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    place-items: center;
+    overflow: hidden;
+    background: rgba(3, 5, 10, 0.84);
+  }
+  .game-complete.show { display: grid; }
+  .completion-card {
+    position: relative;
+    z-index: 1;
+    width: min(90vw, 720px);
+    padding: 38px 24px;
+    border: 4px solid #fbbf24;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #1e3a8a, #0f172a);
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.65);
+    text-align: center;
+    animation: celebrationPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .completion-card h1 { margin: 0 0 12px; color: #fde047; font-size: clamp(36px, 7vw, 72px); }
+  .completion-card p { margin: 0; color: #fff; font: 800 clamp(18px, 3vw, 28px) system-ui, sans-serif; }
+  .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 12px;
+    height: 20px;
+    animation: confettiFall 3.8s linear infinite;
+  }
+  @keyframes confettiFall {
+    to { transform: translate3d(var(--drift), 110vh, 0) rotate(900deg); }
+  }
+  @keyframes celebrationPop {
+    from { transform: scale(0.65); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
 
   .studio-top {
     display: flex;

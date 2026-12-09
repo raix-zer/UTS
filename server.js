@@ -42,7 +42,7 @@ const server = http.createServer(async (req, res) => {
       try { input = JSON.parse(raw); } catch { return json(res, { status: 'error' }); }
       const pin = String(Math.floor(100000 + Math.random() * 900000));
       const questions = (input.questions || []).map(q => ({ question: String(q.question || ''), answers: (q.answers || []).map(a => ({ text: String(a.text || ''), points: Number(a.points) || 10, revealed: false })) }));
-      const room = { pin, currentQuestion: 0, strikes: 0, questions, players: {}, submissions: [] };
+      const room = { pin, currentQuestion: 0, completed: false, strikes: 0, questions, players: {}, submissions: [] };
       saveRoom(room);
       return json(res, { status: 'ok', pin });
     }
@@ -111,11 +111,15 @@ const server = http.createServer(async (req, res) => {
         room.strikes = 0;
         Object.values(room.players).forEach(player => { player.strikes = 0; });
       }
-      else if (cmd === 'next' && qIdx + 1 < room.questions.length) {
-        room.currentQuestion++;
-        room.strikes = 0;
-        room.submissions = [];
-        Object.values(room.players).forEach(player => { player.strikes = 0; });
+      else if (cmd === 'next') {
+        if (qIdx + 1 < room.questions.length) {
+          room.currentQuestion++;
+          room.strikes = 0;
+          room.submissions = [];
+          Object.values(room.players).forEach(player => { player.strikes = 0; });
+        } else {
+          room.completed = true;
+        }
       }
       else if (cmd === 'award_manual') {
         const player = room.players[params.get('playerId')];

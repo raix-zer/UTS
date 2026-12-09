@@ -3,11 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <title>Classroom Feud - Studio Board</title>
-<link rel="stylesheet" href="screen.css?v=3">
+<link rel="stylesheet" href="screen.css?v=4">
 </head>
 <body>
 
 <div id="joinToast"></div>
+<div id="gameComplete" class="game-complete" role="status" aria-live="assertive">
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <div class="completion-card">
+    <h1>🎉 Game Complete! 🎉</h1>
+    <p>All questions have been played.</p>
+  </div>
+</div>
 
 <div class="studio-top">
   <div class="show-logo">
@@ -39,7 +46,7 @@
 </div>
 
 <script src="api-config.js"></script>
-<script src="screen.js?v=3" defer></script>
+<script src="screen.js?v=4" defer></script>
 </body>
 </html>
 
