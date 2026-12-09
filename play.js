@@ -4,6 +4,33 @@ const PLAYER_SESSION_KEY = 'classroomFeudPlayerSession';
 let syncTimer = null, playerName = '';
 let selectedAvatar = avatars[0];
 
+let bellAudioContext = null, activeQuestionIndex = null;
+function unlockBellSound() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  if (!bellAudioContext) bellAudioContext = new AudioContextClass();
+  if (bellAudioContext.state === 'suspended') bellAudioContext.resume().catch(() => {});
+}
+
+function playBellSound() {
+  if (!bellAudioContext || bellAudioContext.state !== 'running') return;
+  const now = bellAudioContext.currentTime;
+  [880, 1320].forEach((frequency, index) => {
+    const oscillator = bellAudioContext.createOscillator();
+    const volume = bellAudioContext.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frequency;
+    volume.gain.setValueAtTime(0.16 / (index + 1), now);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+    oscillator.connect(volume);
+    volume.connect(bellAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 1.1);
+  });
+}
+
+document.addEventListener('pointerdown', unlockBellSound, { once: true });
+
 // Build selectable character grid
 const grid = document.getElementById('avatarGrid');
 avatars.forEach((av, i) => {
@@ -19,6 +46,7 @@ avatars.forEach((av, i) => {
 });
 
 async function joinRoom() {
+  unlockBellSound();
   pin = document.getElementById('pinInput').value.trim();
   const name = document.getElementById('nameInput').value.trim();
   if (!pin || !name) return alert('Enter both PIN and Nickname');
@@ -145,6 +173,8 @@ async function syncPlayer() {
     return;
   }
   const player = room.players[playerId];
+  if (activeQuestionIndex !== null && activeQuestionIndex !== room.currentQuestion) playBellSound();
+  activeQuestionIndex = room.currentQuestion;
   playerName = player.name || playerName;
   selectedAvatar = player.avatar || selectedAvatar;
   document.getElementById('playerLabel').textContent = `${selectedAvatar} ${playerName.toUpperCase()}`;
