@@ -1,6 +1,6 @@
 ﻿let pin = '';
 
-function addQuestionBlock(qText = '', answers = [['', 40], ['', 30], ['', 20], ['', 10]]) {
+function addQuestionBlock(qText = '', answers = [['', 40], ['', 30], ['', 20], ['', 10]], focusNewBlock = false) {
   const container = document.getElementById('questionBuilder');
   const qNum = container.children.length + 1;
   const div = document.createElement('div');
@@ -17,6 +17,10 @@ function addQuestionBlock(qText = '', answers = [['', 40], ['', 30], ['', 20], [
     ${ansInputs}
   `;
   container.appendChild(div);
+  if (focusNewBlock) {
+    div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    div.querySelector('.q-text').focus({ preventScroll: true });
+  }
 }
 
 addQuestionBlock('Name something students forget to bring to class', [
