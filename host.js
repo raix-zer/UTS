@@ -26,6 +26,20 @@ addQuestionBlock('Name something students forget to bring to class', [
   ['Charger / Laptop', 15]
 ]);
 
+addQuestionBlock('Name something people eat during breakfast', [
+  ['Eggs and Waffles', 40],
+  ['Rice and Eggs, 25'],
+  ['Cereal', 20],
+  ['Coffee and Bread', 15]
+]);
+
+addQuestionBlock('Name something a IT students need', [
+  ['Laptop / Computer', 40],
+  ['1T Storage', 25],
+  ['Internet Connection', 20],
+  ['Siya', 15]
+]);
+
 async function launchGame() {
   const blocks = document.querySelectorAll('.q-block');
   const questions = [];
