@@ -3,10 +3,6 @@ const pin = params.get('pin') || prompt('Enter Room PIN:');
 document.getElementById('pinDisplay').textContent = pin;
 const joinBaseUrl = `${window.location.origin}${window.location.pathname.replace(/screen\.html$/, "")}play.html`;
 document.getElementById('joinAddress').textContent = joinBaseUrl;
-const joinUrl = `${joinBaseUrl}?pin=${encodeURIComponent(pin)}`;
-document.getElementById('qrCode').src =
-  `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
-
 const knownPlayers = new Set();
 const playerCards = new Map();
 let shownQuestion = null;

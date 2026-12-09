@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = __dirname;
 const roomsDir = path.join(root, 'rooms');
 const port = Number(process.env.PORT) || 8000;
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png' };
 fs.mkdirSync(roomsDir, { recursive: true });
 
 function readRoom(pin) {
