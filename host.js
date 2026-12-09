@@ -57,7 +57,7 @@ addQuestionBlock('When choosing a college course, thesis role, or student org, w
 
 addQuestionBlock('What is the #1 5-minute daily habit that turns a vague wish into a SMART Process Goal?', [
   ['Spending 5 minutes every night for 14 days reviewing your task and triggers', 40],
-  ['Saying "I hope this semester goes well"', 25],
+  ['Saying I hope this semester goes well', 25],
   ['Waiting until exam week to open your notes', 20],
   ['Scrolling Tiktok until 2:00 AM', 15]
 ]);
