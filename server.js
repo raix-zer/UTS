@@ -25,7 +25,50 @@ async function bodyParams(req) {
   for await (const chunk of req) body += chunk;
   return new URLSearchParams(body);
 }
-function clean(value) { return String(value ?? '').replace(/[^a-z0-9\s]/gi, '').toLowerCase(); }
+function clean(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/[-’']/g, ' ')
+    .replace(/[^a-z0-9\s]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const phraseSynonyms = [
+  ['all nighter', 'all nighters', 'pull all nighters', 'pulling all nighters', 'pilling all nighters', 'pull an all nighter', 'pulling an all nighter', 'stay up late', 'staying up late', 'stayed up late', 'stay up all night', 'staying up all night', 'up all night', 'stay awake all night', 'staying awake all night', 'awake all night', 'working all night', 'work through the night', 'studying all night', 'studying through the night', 'not sleeping all night', 'no sleep all night'],
+  ['homework', 'schoolwork', 'school work', 'assignment', 'assignments', 'doing homework', 'completing assignments'],
+  ['computer', 'computers', 'laptop', 'laptops', 'pc', 'desktop computer'],
+  ['phone', 'phones', 'mobile phone', 'cell phone', 'cellphone', 'smartphone'],
+  ['teacher', 'teachers', 'instructor', 'instructors'],
+  ['test', 'tests', 'exam', 'exams'],
+  ['car', 'cars', 'automobile', 'automobiles'],
+  ['bike', 'bikes', 'bicycle', 'bicycles'],
+  ['movie', 'movies', 'film', 'films'],
+  ['television', 'tv'],
+  ['trash', 'garbage', 'rubbish'],
+  ['backpack', 'rucksack', 'school bag']
+];
+const phraseCanonical = new Map();
+const wordCanonical = new Map();
+for (const group of phraseSynonyms) {
+  const canonical = group[0];
+  for (const phrase of group) {
+    const normalizedPhrase = clean(phrase);
+    phraseCanonical.set(normalizedPhrase, canonical);
+    if (!normalizedPhrase.includes(' ')) wordCanonical.set(normalizedPhrase, canonical);
+  }
+}
+
+function canonicalize(value) {
+  const phrase = clean(value);
+  if (phraseCanonical.has(phrase)) return phraseCanonical.get(phrase);
+  return phrase.split(' ').map(word => {
+    let normalized = word;
+    if (normalized.length > 4 && normalized.endsWith('ies')) normalized = normalized.slice(0, -3) + 'y';
+    else if (normalized.length > 3 && normalized.endsWith('s') && !normalized.endsWith('ss')) normalized = normalized.slice(0, -1);
+    return wordCanonical.get(normalized) || normalized;
+  }).join(' ');
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -81,9 +124,9 @@ const server = http.createServer(async (req, res) => {
       for (const answer of q.answers) {
         const options = answer.text.split(/\s*[\/,]\s*|\s+or\s+/i);
         const matches = options.some(option => {
-          const target = clean(option), candidate = clean(guess);
+          const target = canonicalize(option), candidate = canonicalize(guess);
           return target && (candidate === target || (candidate.length >= 4 && levenshtein(candidate, target) <= 1));
-        }) || clean(guess) === clean(answer.text);
+        }) || canonicalize(guess) === canonicalize(answer.text);
         if (!matches) continue;
         matchedAnswer = true;
         if (answer.revealed) alreadyRevealed = true;
