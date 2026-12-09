@@ -104,6 +104,8 @@ const server = http.createServer(async (req, res) => {
       if (cmd === 'reveal') {
         const answer = room.questions[qIdx]?.answers[Number(params.get('index'))];
         if (answer) answer.revealed = !answer.revealed;
+      } else if (cmd === 'reveal_all') {
+        room.questions[qIdx]?.answers.forEach(answer => { answer.revealed = true; });
       } else if (cmd === 'strike') {
         const player = room.players[params.get('playerId')];
         if (player) player.strikes = Math.min(3, (Number(player.strikes) || 0) + 1);
