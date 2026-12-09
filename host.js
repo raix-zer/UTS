@@ -61,25 +61,21 @@ addQuestionBlock('What is the #1 5-minute daily habit that turns a vague wish in
   ['Waiting until exam week to open your notes', 20],
   ['Scrolling Tiktok until 2:00 AM', 15]
 ]);
-async function launchGame(mode = 'survey') {
-  let questions = [];
-  if (mode === 'reflection') {
-    questions = reflectionQuestions.map(item => ({ ...item, answers: [] }));
-  } else {
-    const blocks = document.querySelectorAll('.q-block');
-    blocks.forEach(b => {
-      const qText = b.querySelector('.q-text').value.trim();
-      const texts = b.querySelectorAll('.a-text');
-      const pts = b.querySelectorAll('.a-pts');
-      const answers = [];
-      texts.forEach((t, i) => {
-        if (t.value.trim()) answers.push({ text: t.value.trim(), points: parseInt(pts[i].value) || 10 });
-      });
-      if (qText && answers.length) questions.push({ question: qText, answers });
+async function launchGame() {
+  const blocks = document.querySelectorAll('.q-block');
+  const questions = [];
+  blocks.forEach(b => {
+    const qText = b.querySelector('.q-text').value.trim();
+    const texts = b.querySelectorAll('.a-text');
+    const pts = b.querySelectorAll('.a-pts');
+    const answers = [];
+    texts.forEach((t, i) => {
+      if (t.value.trim()) answers.push({ text: t.value.trim(), points: parseInt(pts[i].value) || 10 });
     });
-  }
+    if (qText && answers.length) questions.push({ question: qText, answers });
+  });
 
-  if (!questions.length || (mode === 'survey' && !questions.some(q => q.answers.length))) {
+  if (!questions.length) {
     alert('Please enter at least 1 question and 1 answer.');
     return;
   }
@@ -88,7 +84,7 @@ async function launchGame(mode = 'survey') {
     const res = await fetch(apiUrl('action=create'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questions, mode })
+      body: JSON.stringify({ questions, mode: 'survey' })
     });
     if (!res.ok) throw new Error(`Server returned ${res.status}`);
     const data = await res.json();
@@ -116,6 +112,11 @@ async function hostCmd(cmd, extra = {}) {
   pollHost();
 }
 
+function startReflectionRound() {
+  const questions = JSON.stringify(reflectionQuestions.map(item => ({ ...item, answers: [] })));
+  hostCmd('start_reflection', { questions });
+}
+
 async function pollHost() {
   const res = await fetch(apiUrl(`action=state&pin=${pin}`));
   const data = await res.json();
@@ -126,6 +127,7 @@ async function pollHost() {
   const isReflection = room.mode === 'reflection';
   document.getElementById('surveyHostControls').style.display = isReflection ? 'none' : 'block';
   document.getElementById('reflectionHostControls').style.display = isReflection ? 'block' : 'none';
+  document.getElementById('startReflectionButton').disabled = isReflection || !room.completed;
   if (isReflection) {
     document.getElementById('reflectionHostCounter').textContent = room.completed
       ? 'Reflection Round Complete'

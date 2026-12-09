@@ -172,6 +172,19 @@ const server = http.createServer(async (req, res) => {
         room.strikes = 0;
         Object.values(room.players).forEach(player => { player.strikes = 0; });
       }
+      else if (cmd === 'start_reflection' && room.mode !== 'reflection' && room.completed) {
+        let questions = [];
+        try { questions = JSON.parse(params.get('questions') || '[]'); } catch { questions = []; }
+        if (Array.isArray(questions) && questions.length) {
+          room.mode = 'reflection';
+          room.questions = questions.map(q => ({ question: String(q.question || ''), helper: String(q.helper || ''), answers: [] }));
+          room.currentQuestion = 0;
+          room.completed = false;
+          room.strikes = 0;
+          room.submissions = [];
+          Object.values(room.players).forEach(player => { player.strikes = 0; });
+        }
+      }
       else if (cmd === 'next') {
         if (qIdx + 1 < room.questions.length) {
           room.currentQuestion++;
