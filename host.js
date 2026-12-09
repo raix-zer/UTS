@@ -23,27 +23,33 @@ function addQuestionBlock(qText = '', answers = [['', 40], ['', 30], ['', 20], [
   }
 }
 
-addQuestionBlock('Name something students forget to bring to class', [
-  ['Pen / Pencil', 40],
-  ['Notebook / Paper', 25],
-  ['Homework', 20],
-  ['Charger / Laptop', 15]
+addQuestionBlock('Name the #1 everyday habit in college that completely drains a student\'s energy and triggers academic burnout.', [
+  ['Pulling all-nighters / Cramming major requirements', 40],
+  ['Taking notes in class', 25],
+  ['Joining a campus club', 20],
+  ['Eating lunch with blockmates', 15]
 ]);
 
-addQuestionBlock('Name something people eat during breakfast', [
-  ['Eggs and Waffles', 40],
-  ['Rice and Eggs, 25'],
-  ['Cereal', 20],
-  ['Coffee and Bread', 15]
+addQuestionBlock('When blockmates invite you to skip class or copy an assignment, what is the #1 Core Value that keeps you on track toward graduation?', [
+  ['Integrity $ Self-Discipline', 40],
+  ['Following the crowd', 25],
+  ['Looking cool on social media', 20],
+  ['Avoiding hard subjects', 15]
 ]);
 
-addQuestionBlock('Name something a IT students need', [
-  ['Laptop / Computer', 40],
-  ['1T Storage', 25],
-  ['Internet Connection', 20],
-  ['Siya', 15]
+addQuestionBlock('When choosing a college course, thesis role, or student org, what is the #1 way to uncover your true strengths and blind spots?', [
+  ['Asking trusted mentors, teachers, or friends for honest feedback', 40],
+  ['Just picking whatever your best friend picks', 25],
+  ['Guessing blindly without reflecting', 20],
+  ['Ignoring your weaknesses until graduation', 15]
 ]);
 
+addQuestionBlock('What is the #1 5-minute daily habit that turns a vague wish into a SMART Process Goal?', [
+  ['Spending 5 minutes every night for 14 days reviewing your task and triggers', 40],
+  ['Saying "I hope this semester goes well"', 25],
+  ['Waiting until exam week to open your notes', 20],
+  ['Scrolling Tiktok until 2:00 AM', 15]
+]);
 async function launchGame() {
   const blocks = document.querySelectorAll('.q-block');
   const questions = [];
