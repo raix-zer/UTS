@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Classroom Feud - Studio Board</title>
-<link rel="stylesheet" href="screen.css?v=6">
+<link rel="stylesheet" href="screen.css?v=7">
 </head>
 <body>
 
@@ -26,12 +26,19 @@
   <div class="pot-bar" id="boardPot">0</div>
 
   <div class="join-box">
-    <img id="qrCode" class="qr-img" src="assets/join-qr.png" alt="Scan to Join">
+    <button id="qrOpen" type="button" class="qr-open" aria-label="Show a larger QR code">
+      <img id="qrCode" class="qr-img" src="assets/join-qr.png" alt="Scan to Join">
+    </button>
     <div>
       <div style="font-size:13px; color:#cbd5e1;">Scan QR or visit:<br><strong style="color:#fff;"><span id="joinAddress"></span></strong></div>
       <div class="pin-number">PIN: <span id="pinDisplay"></span></div>
     </div>
   </div>
+</div>
+
+<div id="qrModal" class="qr-modal" role="dialog" aria-modal="true" aria-label="Large join QR code" hidden>
+  <button id="qrClose" type="button" class="qr-close" aria-label="Close enlarged QR code">×</button>
+  <img class="qr-modal-image" src="assets/join-qr.png" alt="Large QR code to join the game">
 </div>
 
 <div class="question-box" id="questionText">Waiting for host to start...</div>
@@ -55,7 +62,7 @@
 </main>
 
 <script src="api-config.js"></script>
-<script src="screen.js?v=7" defer></script>
+<script src="screen.js?v=8" defer></script>
 </body>
 </html>
 

@@ -118,19 +118,18 @@ function renderAnswerStatus(room) {
   const players = Object.entries(room.players || {});
   if (players.length === 0) {
     status.className = 'answer-status waiting';
-    setText(status, 'Waiting for players to join.');
+    setText(status, 'Waiting for players to join · 0/0 answered');
     return;
   }
 
   const submitted = new Set((room.submissions || []).map(s => s.playerId));
-  const waiting = players.filter(([id]) => !submitted.has(id)).map(([, player]) => player.name);
-  if (waiting.length === 0) {
+  const answeredCount = players.filter(([id]) => submitted.has(id)).length;
+  if (answeredCount === players.length) {
     status.className = 'answer-status complete';
-    setText(status, `✅ All players have answered! (${players.length}/${players.length})`);
+    setText(status, `✅ All players answered · ${answeredCount}/${players.length}`);
   } else {
-    const answeredCount = players.length - waiting.length;
     status.className = 'answer-status waiting';
-    setText(status, `⏳ Waiting for ${waiting.length === 1 ? 'player' : 'players'}: ${waiting.join(', ')} · ${answeredCount}/${players.length} answered`);
+    setText(status, `⏳ Waiting for answers · ${answeredCount}/${players.length} answered`);
   }
 }
 
@@ -208,6 +207,19 @@ async function pollBoard() {
 }
 
 pollBoard();
+
+const qrModal = document.getElementById('qrModal');
+document.getElementById('qrOpen').addEventListener('click', () => {
+  qrModal.hidden = false;
+  document.getElementById('qrClose').focus();
+});
+document.getElementById('qrClose').addEventListener('click', () => { qrModal.hidden = true; });
+qrModal.addEventListener('click', event => {
+  if (event.target === qrModal) qrModal.hidden = true;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') qrModal.hidden = true;
+});
 
 
 
